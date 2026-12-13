@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="我的油管">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f1e7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171512">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>我的 YouTube + B站</title>
+<style>
+:root{
+  --paper:#f6f1e7;--paper2:#efe7d8;--card:#fffdf7;--card2:#fdf9ef;
+  --ink:#2b2620;--ink2:#5c554a;--muted:#9a9181;--line:#e6dcc8;--line2:#efe6d2;
+  --accent:#b03a2e;--accent-deep:#93301f;--accent-soft:#f6e7e1;--accent-glow:rgba(176,58,46,.14);
+  --shadow:0 1px 2px rgba(84,66,40,.05),0 8px 28px -12px rgba(84,66,40,.18);
+  --shadow-hero:0 2px 4px rgba(84,66,40,.06),0 24px 48px -20px rgba(120,72,40,.35);
+  --serif:"Songti SC","STSong","Noto Serif SC",Georgia,"SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#171512;--paper2:#1d1a16;--card:#211e1a;--card2:#26221d;
+    --ink:#ece4d4;--ink2:#b8ae9c;--muted:#7e7666;--line:#35302a;--line2:#2c2822;
+    --accent:#d96a55;--accent-deep:#e07a63;--accent-soft:#38241f;--accent-glow:rgba(217,106,85,.16);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.55);
+    --shadow-hero:0 2px 4px rgba(0,0,0,.35),0 26px 52px -22px rgba(0,0,0,.7);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:var(--sans);color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(1100px 520px at 85% -8%,var(--accent-glow),transparent 60%),
+    radial-gradient(900px 600px at -10% 12%,rgba(196,154,92,.10),transparent 55%),
+    linear-gradient(180deg,var(--paper),var(--paper2));
+  padding:max(28px,env(safe-area-inset-top)) 18px calc(72px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:880px;margin:0 auto}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+header{display:flex;align-items:flex-end;gap:14px;margin:6px 2px 22px;animation:rise .5s ease both}
+.seal{flex:none;width:46px;height:46px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#c24534,var(--accent-deep));color:#fdf3e7;
+  font-family:var(--serif);font-size:22px;font-weight:700;line-height:1;
+  box-shadow:0 6px 16px -6px rgba(147,48,31,.65),inset 0 1px 0 rgba(255,255,255,.25);transform:rotate(-3deg)}
+h1{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:.12em;line-height:1.15}
+.sub{color:var(--muted);font-size:13px;margin-top:5px;letter-spacing:.04em}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:var(--shadow);animation:rise .55s ease both}
+input[type=text],input[type=password],input[type=search]{
+  width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 15px;
+  font-size:16px;font-family:inherit;color:var(--ink);background:transparent;outline:none;
+  transition:border-color .18s,box-shadow .18s}
+input::placeholder{color:var(--muted)}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.row{display:flex;gap:10px;margin-top:12px;align-items:stretch;flex-wrap:wrap}
+.row input{flex:1;min-width:0}
+button{border:none;border-radius:12px;padding:12px 20px;font-size:15px;cursor:pointer;font-family:inherit;transition:transform .12s,background .18s,opacity .18s}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
+.btn-primary{background:linear-gradient(145deg,#c24534,var(--accent-deep));color:#fdf3e7;font-weight:600;letter-spacing:.1em;
+  box-shadow:0 8px 20px -8px rgba(147,48,31,.7),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn-ghost{background:var(--accent-soft);color:var(--accent);font-weight:600;letter-spacing:.06em}
+.btn-plain{background:transparent;color:var(--muted);padding:6px 10px;font-size:13px;border-radius:8px}
+.btn-plain:hover{color:var(--accent);background:var(--accent-soft)}
+#status,#setupStatus{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px;line-height:1.6}
+#status.err,#setupStatus.err{color:var(--accent)}
+.hidden{display:none!important}
+h2{font-family:var(--serif);font-size:17px;letter-spacing:.14em;margin-bottom:14px}
+#setup p{font-size:14px;line-height:1.8;color:var(--ink2);margin-bottom:12px}
+#setup a{color:var(--accent)}
+/* toolbar */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{padding:8px 16px;border-radius:999px;background:transparent;border:1px solid var(--line);
+  color:var(--ink2);font-size:14px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fdf3e7;font-weight:600}
+.toolbar .spacer{flex:1}
+#searchInput{border-radius:999px;padding:10px 18px;font-size:15px;margin-bottom:14px}
+select{border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:transparent;
+  color:var(--ink2);font-size:14px;font-family:inherit;outline:none;max-width:180px}
+/* video grid */
+.grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.wrap{max-width:1080px}.grid{grid-template-columns:1fr 1fr 1fr}}
+.vid{cursor:pointer;animation:rise .4s ease both}
+.thumb{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--paper2);
+  box-shadow:var(--shadow)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.vid:hover .thumb img{transform:scale(1.03)}
+.badge{position:absolute;top:10px;left:10px;background:var(--accent);color:#fdf3e7;font-size:11px;
+  font-weight:700;letter-spacing:.14em;padding:4px 9px;border-radius:999px;box-shadow:0 4px 12px -4px rgba(0,0,0,.5)}
+.favbtn{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;padding:0;
+  background:rgba(20,16,12,.45);color:#fff;font-size:17px;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.favbtn.on{color:#f2b33d}
+.vid.watched .thumb img{opacity:.55}
+.vtitle{font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.5;margin-top:11px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vmeta{margin-top:6px;font-size:12.5px;color:var(--muted);display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.vmeta .chan{color:var(--ink2);font-weight:600}
+.empty{color:var(--muted);font-size:14.5px;text-align:center;padding:40px 16px;font-family:var(--serif);
+  letter-spacing:.06em;line-height:1.9}
+/* channels */
+.chanrow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px dashed var(--line)}
+.chanrow:last-child{border-bottom:none}
+.chanrow img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--paper2)}
+.chanrow .nm{font-weight:600;font-size:15px}
+.chanrow .hd{color:var(--muted);font-size:12.5px;margin-top:2px}
+.chanrow .grow{flex:1;min-width:0}
+/* player modal */
+#playerModal{position:fixed;inset:0;z-index:60;background:rgba(12,10,8,.88);display:none;
+  align-items:center;justify-content:center;padding:18px}
+#playerModal.open{display:flex}
+.player-box{width:min(960px,100%);animation:rise .35s ease both}
+.player-frame{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.player-frame iframe{width:100%;height:100%;border:0;display:block}
+.player-title{color:#f3ecdd;font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.55;margin-top:16px}
+.player-meta{color:#b8ae9c;font-size:13px;margin-top:8px;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+.player-meta a{color:#e07a63;text-decoration:none;font-weight:600}
+#closePlayer{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:42px;height:42px;
+  border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:18px;padding:0}
+footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;margin-top:34px;font-family:var(--serif)}
+#updateBanner{position:fixed;left:50%;transform:translateX(-50%);z-index:70;
+  bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ink);color:var(--paper);
+  border-radius:999px;padding:11px 20px;font-size:14px;font-weight:600;letter-spacing:.04em;
+  box-shadow:0 12px 32px -10px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;animation:rise .4s ease both}
+@media(min-width:760px){body{padding-top:52px}h1{font-size:31px}.card{padding:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="seal">看</div>
+  <div>
+    <h1>我的 YouTube</h1>
+    <div class="sub">只有我想看的博主 · YouTube + B站 · 没有推荐算法</div>
+  </div>
+</header>
+
+<div class="card hidden" id="setup">
+  <h2>第一次使用：连接你的数据仓库</h2>
+  <p>需要一个 GitHub 访问令牌（fine-grained token），只授权 <b>youtube-data</b> 这一个仓库的 Contents 读写。博主名单、已看和收藏存在这个私有仓库里，三台设备同步；令牌只存在这台设备的浏览器里。</p>
+  <p>生成方法：<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">点这里直达生成页面</a>。Repository access 选 <b>Only select repositories → youtube-data</b>（也可以编辑你现有的令牌把 youtube-data 勾上，一个令牌几个应用共用）；Permissions 里 <b>Contents 选 Read and write</b>，其余不动；过期时间选 1 年。</p>
+  <input type="password" id="tokenInput" placeholder="粘贴令牌（github_pat_ 开头）" autocomplete="off">
+  <div class="row"><button class="btn-primary" id="connectBtn">连接</button></div>
+  <div id="setupStatus"></div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="card">
+    <div class="toolbar">
+      <button class="chip on" data-filter="all">全部</button>
+      <button class="chip" data-filter="unwatched">未看</button>
+      <button class="chip" data-filter="fav">收藏</button>
+      <select id="channelFilter"><option value="">全部博主</option></select>
+      <span class="spacer"></span>
+      <button class="btn-ghost" id="randomBtn">随机一个</button>
+      <button class="btn-ghost" id="refreshBtn">刷新</button>
+    </div>
+    <input type="search" id="searchInput" placeholder="搜索视频标题…">
+    <div id="feed"></div>
+    <div id="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>我的博主 <span id="chanCount" style="color:var(--muted);font-size:13px;font-family:var(--sans);letter-spacing:.05em"></span></h2>
+    <div class="row" style="margin-top:0">
+      <input type="text" id="channelInput" placeholder="粘贴链接：youtube.com/@博主名，或 space.bilibili.com/UP主UID">
+      <button class="btn-primary" id="addChannelBtn">添加</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7">YouTube：粘贴 @博主名 链接，解析失败时可粘贴 UC 开头的频道 ID（频道页「…更多 → 分享频道 → 复制频道 ID」）。B站：粘贴 UP主主页链接 space.bilibili.com/数字UID，或直接粘贴 UID 数字。B站更新经公共 RSSHub 实例转发，偶尔会拉取失败，页面会先显示缓存，稍后刷新即可。</div>
+    <div id="channelList" style="margin-top:8px"></div>
+    <div class="row">
+      <button class="btn-plain" id="disconnectBtn">断开连接（清除本机令牌）</button>
+    </div>
+  </div>
+</div>
+<footer>只 看 想 看 的</footer>
+</div>
+
+<div id="playerModal">
+  <button id="closePlayer" aria-label="关闭">✕</button>
+  <div class="player-box">
+    <div class="player-frame" id="playerFrame"></div>
+    <div class="player-title" id="playerTitle"></div>
+    <div class="player-meta" id="playerMeta"></div>
+  </div>
+</div>
+<div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
+
+<script>
+// 每次部署新版时，必须同时更新 BUILD_VERSION 和仓库根目录 version.json（保持一致）。
+const BUILD_VERSION="20261213.1700";
+let updateBannerShown=false;
+async function checkForUpdate(){
+  if(updateBannerShown)return;
+  try{
+    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(d.version&&d.version!==BUILD_VERSION){
+      updateBannerShown=true;
+      const b=document.getElementById("updateBanner");
+      b.classList.remove("hidden");
+      b.onclick=()=>location.replace(location.pathname+"?v="+encodeURIComponent(d.version));
+    }
+  }catch(e){}
+}
+checkForUpdate();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUpdate();});
+window.addEventListener("pageshow",checkForUpdate);
+
+const OWNER="wanfanghou",REPO="youtube-data",PATH="data.json";
+let token=localStorage.getItem("yt_token")||"";
+let state={channels:[],watched:{},favorites:{}};
+let videos=[];           // merged feed from RSS
+let filter="all";
+const $=id=>document.getElementById(id);
+const esc=s=>(s||"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(msg,err){const el=$("status");el.textContent=msg||"";el.className=err?"err":"";}
+
+/* ---------- GitHub data sync (409-safe) ---------- */
+function b64encode(str){const b=new TextEncoder().encode(str);let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);}
+function b64decode(b64){const bin=atob(b64.replace(/\n/g,""));return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));}
+async function api(method,body){
+  const url=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`+(method==="GET"?"?t="+Date.now():"");
+  const r=await fetch(url,{method,cache:"no-store",
+    headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+    body:body?JSON.stringify(body):undefined});
+  if(!r.ok){const e=new Error("GitHub 返回 "+r.status+(r.status===401?"（令牌无效或过期）":r.status===404?"（仓库或文件不存在，检查令牌授权范围）":""));e.status=r.status;throw e;}
+  return r.json();
+}
+function normalize(d){
+  if(!d||typeof d!=="object")d={};
+  return{channels:Array.isArray(d.channels)?d.channels:[],
+         watched:d.watched&&typeof d.watched==="object"?d.watched:{},
+         favorites:d.favorites&&typeof d.favorites==="object"?d.favorites:{}};
+}
+async function fetchFresh(){
+  const d=await api("GET");
+  return{sha:d.sha,data:normalize(JSON.parse(b64decode(d.content)))};
+}
+let writeQueue=Promise.resolve();
+function persist(msg,mutator){
+  const run=()=>writeWithRetry(msg,mutator);
+  const p=writeQueue.then(run,run);
+  writeQueue=p.catch(()=>{});
+  return p;
+}
+async function writeWithRetry(msg,mutator){
+  for(let attempt=0;attempt<3;attempt++){
+    if(attempt)await new Promise(r=>setTimeout(r,400*attempt));
+    const fresh=await fetchFresh();
+    const next=mutator(JSON.parse(JSON.stringify(fresh.data)));
+    if(next===null){state=fresh.data;return{noop:true};}
+    try{
+      await api("PUT",{message:msg||"update youtube data",content:b64encode(JSON.stringify(next,null,2)),sha:fresh.sha});
+      state=next;return{noop:false};
+    }catch(e){if(e.status!==409)throw e;}
+  }
+  throw new Error("保存冲突：数据刚被其他设备更新，自动重试仍未成功，请刷新后再试。");
+}
+
+/* ---------- CORS proxy fetch (YouTube has no CORS) ---------- */
+// 公共 CORS 代理可靠性不一，按顺序逐个尝试；全挂时用本地缓存兜底。
+const PROXIES=[
+  u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
+  u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
+  u=>"https://api.allorigins.win/get?url="+encodeURIComponent(u),
+];
+async function proxyFetch(url,timeoutMs=20000){
+  let lastErr=null;
+  for(const wrap of PROXIES){
+    try{
+      const ctrl=new AbortController();
+      const t=setTimeout(()=>ctrl.abort(),timeoutMs);
+      const r=await fetch(wrap(url),{signal:ctrl.signal});
+      clearTimeout(t);
+      if(!r.ok)throw new Error("proxy "+r.status);
+      let text=await r.text();
+      // allorigins /get returns JSON {contents: "..."}
+      if(text.trimStart().startsWith("{")){
+        try{const j=JSON.parse(text);if(j&&typeof j.contents==="string")text=j.contents;}catch(e){}
+      }
+      if(!text||text.length<50)throw new Error("empty");
+      return text;
+    }catch(e){lastErr=e;}
+  }
+  throw lastErr||new Error("代理全部失败");
+}
+
+/* ---------- RSS feed ---------- */
+function parseFeed(xml,channel){
+  const doc=new DOMParser().parseFromString(xml,"text/xml");
+  const entries=[...doc.getElementsByTagName("entry")];
+  return entries.map(en=>{
+    const get=(tag)=>{const el=en.getElementsByTagName(tag)[0];return el?el.textContent.trim():"";};
+    const vid=get("yt:videoId");
+    if(!vid)return null;
+    let thumb="";
+    const mt=en.getElementsByTagName("media:thumbnail")[0];
+    if(mt)thumb=mt.getAttribute("url")||"";
+    return{video_id:vid,platform:"youtube",title:get("title"),channel_id:channel.channel_id,
+      channel_name:channel.name||get("name"),published:get("published"),
+      thumb:thumb||`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`};
+  }).filter(Boolean);
+}
+async function fetchChannelFeed(channel){
+  if(channel.platform==="bilibili")return fetchBiliFeed(channel);
+  const url=`https://www.youtube.com/feeds/videos.xml?channel_id=${channel.channel_id}`;
+  const xml=await proxyFetch(url);
+  return parseFeed(xml,channel);
+}
+function loadCache(){
+  try{
+    const c=JSON.parse(localStorage.getItem("yt_feed_cache")||"null");
+    if(c&&Array.isArray(c.videos)){videos=c.videos;return c.ts||0;}
+  }catch(e){}
+  return 0;
+}
+function saveCache(){
+  try{localStorage.setItem("yt_feed_cache",JSON.stringify({ts:Date.now(),videos}));}catch(e){}
+}
+let refreshing=false;
+async function refreshFeed(manual){
+  if(refreshing||!state.channels.length)return;
+  refreshing=true;$("refreshBtn").disabled=true;
+  if(manual)setStatus("正在拉取博主更新…");
+  const results=await Promise.allSettled(state.channels.map(fetchChannelFeed));
+  const ok=results.filter(r=>r.status==="fulfilled");
+  if(ok.length){
+    const seen=new Map();
+    for(const r of ok)for(const v of r.value)if(!seen.has(v.video_id))seen.set(v.video_id,v);
+    videos=[...seen.values()].sort((a,b)=>new Date(b.published)-new Date(a.published));
+    saveCache();render();
+    const failed=results.length-ok.length;
+    setStatus(failed?`已更新，${failed} 个频道拉取失败（代理不稳定，稍后刷新重试）。`:"已是最新。",!!failed);
+  }else{
+    setStatus("拉取失败：公共代理暂时不可用，先看本地缓存，稍后再刷新。",true);
+  }
+  refreshing=false;$("refreshBtn").disabled=false;
+}
+
+/* ---------- Bilibili feed (via public RSSHub instances, best-effort) ---------- */
+// B站没有官方 RSS，官方 API 有反爬/签名。走公共 RSSHub 实例转发，
+// 多个实例 + CORS 代理兜底；全失败时靠本地缓存。可靠性不如 YouTube。
+const RSSHUB_INSTANCES=[
+  "https://rsshub.ktachibana.party",
+  "https://rsshub.rssforever.com",
+  "https://rsshub.app",
+];
+function parseBiliFeed(xml,channel){
+  const doc=new DOMParser().parseFromString(xml,"text/xml");
+  const items=[...doc.getElementsByTagName("item")];
+  return items.map(it=>{
+    const get=tag=>{const el=it.getElementsByTagName(tag)[0];return el?el.textContent.trim():"";};
+    const link=get("link");
+    const bv=(link.match(/BV[\w]+/)||[])[0];
+    if(!bv)return null;
+    const desc=get("description");
+    const img=(desc.match(/<img[^>]+src=["']([^"']+)["']/)||[])[1]||"";
+    return{video_id:"bili_"+bv,bvid:bv,platform:"bilibili",title:get("title"),
+      channel_id:channel.channel_id,
+      channel_name:channel.name||get("dc:creator")||channel.uid,
+      published:new Date(get("pubDate")).toISOString(),
+      thumb:img.replace(/^http:/,"https:")};
+  }).filter(Boolean);
+}
+async function fetchBiliFeed(channel){
+  const route=`/bilibili/user/video/${channel.uid}`;
+  let lastErr=null;
+  for(const inst of RSSHUB_INSTANCES){
+    const url=inst+route;
+    // 先直连实例，再经 CORS 代理
+    for(const attempt of [()=>fetch(url).then(async r=>{if(!r.ok)throw new Error("rsshub "+r.status);return r.text();}),
+                          ()=>proxyFetch(url,25000)]){
+      try{
+        const xml=await attempt();
+        const vids=parseBiliFeed(xml,channel);
+        if(vids.length)return vids;
+        throw new Error("empty feed");
+      }catch(e){lastErr=e;}
+    }
+  }
+  throw lastErr||new Error("B站拉取失败");
+}
+async function fetchBiliMeta(uid){
+  // 借 RSS 频道标题拿 UP主名字；失败就先用 UID，拉到更新后自动补名
+  try{
+    const vids=await fetchBiliFeed({uid,channel_id:"bili_"+uid,name:""});
+    if(vids.length&&vids[0].channel_name)return vids[0].channel_name;
+  }catch(e){}
+  return "";
+}
+
+/* ---------- channel resolution ---------- */
+async function resolveChannel(input){
+  input=input.trim();
+  // Bilibili：space.bilibili.com/<uid>、纯数字 UID、bilibili.com/video/BV…（需 UP主主页）
+  const biliSpace=input.match(/space\.bilibili\.com\/(\d+)/);
+  const biliUid=biliSpace?biliSpace[1]:(/^\d{2,}$/.test(input)?input:"");
+  if(biliUid){
+    const name=await fetchBiliMeta(biliUid);
+    return{platform:"bilibili",uid:biliUid,channel_id:"bili_"+biliUid,
+      name:name||("B站 UP主 "+biliUid),handle:"space.bilibili.com/"+biliUid,avatar:""};
+  }
+  if(/bilibili\.com\/video\//.test(input))
+    throw new Error("这是 B站视频链接，请粘贴 UP主主页链接（space.bilibili.com/数字）或直接粘贴 UID 数字。");
+  // 直接粘贴 channel_id
+  if(/^UC[\w-]{22}$/.test(input))return{platform:"youtube",channel_id:input,name:"",handle:"",avatar:""};
+  let url=input;
+  if(!/^https?:\/\//.test(url))url="https://"+url;
+  let u;try{u=new URL(url);}catch(e){throw new Error("链接格式不对，粘贴频道页链接试试。");}
+  const path=u.pathname;
+  let m=path.match(/\/channel\/(UC[\w-]{22})/);
+  if(m)return fetchChannelMeta(m[1],"");
+  // 视频链接：先 oEmbed 拿作者频道，再解析
+  const vid=(u.searchParams.get("v")||"")||(path.match(/\/(?:shorts|live|embed)\/([\w-]{11})/)||[])[1]||"";
+  if(vid||u.hostname.includes("youtu.be")){
+    const id=vid||path.slice(1);
+    try{
+      const r=await fetch("https://www.youtube.com/oembed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id)+"&format=json");
+      if(r.ok){const j=await r.json();if(j.author_url)return resolveChannel(j.author_url);}
+    }catch(e){}
+    const html=await proxyFetch("https://www.youtube.com/watch?v="+id);
+    const cid=extractChannelId(html);
+    if(cid)return fetchChannelMeta(cid,"");
+    throw new Error("没能从视频链接解析出频道，试试直接粘贴频道页链接。");
+  }
+  // @handle / c/name / user/name：抓频道页提取 channelId
+  m=path.match(/^\/(@[\w.\-]+|c\/[^/]+|user\/[^/]+)/);
+  if(m){
+    const handle=m[1].startsWith("@")?m[1]:"";
+    const html=await proxyFetch("https://www.youtube.com/"+m[1]);
+    const cid=extractChannelId(html);
+    if(!cid)throw new Error("没能自动解析出频道 ID（YouTube 对代理抓取不友好）。手动办法：在 YouTube 打开该频道 → 点「…更多」→「分享频道」→「复制频道 ID」，把 UC 开头的那串粘贴到这里添加。");
+    const meta=metaFromHTML(html);
+    return{platform:"youtube",channel_id:cid,name:meta.name||handle,handle,avatar:meta.avatar};
+  }
+  throw new Error("认不出这个链接。粘贴 youtube.com/@博主名 这样的频道链接，或 UC 开头的 channel_id。");
+}
+function extractChannelId(html){
+  const pats=[/"channelId":"(UC[\w-]{22})"/,/"externalId":"(UC[\w-]{22})"/,
+    /channel\/(UC[\w-]{22})/,/"browseId":"(UC[\w-]{22})"/];
+  for(const p of pats){const m=html.match(p);if(m)return m[1];}
+  return "";
+}
+function metaFromHTML(html){
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  const og=p=>doc.querySelector(`meta[property="${p}"]`)?.content||"";
+  return{name:og("og:title"),avatar:og("og:image")};
+}
+async function fetchChannelMeta(channelId,handle){
+  // 用 RSS 拿频道名（顺便验证频道存在），头像尽力而为
+  let name="";
+  try{
+    const xml=await proxyFetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`);
+    const doc=new DOMParser().parseFromString(xml,"text/xml");
+    name=doc.getElementsByTagName("title")[0]?.textContent.trim()||"";
+  }catch(e){}
+  return{platform:"youtube",channel_id:channelId,name:name||handle||channelId,handle:handle||"",avatar:""};
+}
+
+/* ---------- rendering ---------- */
+function relTime(iso){
+  const s=(Date.now()-new Date(iso))/1000;
+  if(s<3600)return Math.max(1,Math.floor(s/60))+" 分钟前";
+  if(s<86400)return Math.floor(s/3600)+" 小时前";
+  if(s<86400*30)return Math.floor(s/86400)+" 天前";
+  if(s<86400*365)return Math.floor(s/86400/30)+" 个月前";
+  return Math.floor(s/86400/365)+" 年前";
+}
+function currentList(){
+  const q=$("searchInput").value.trim().toLowerCase();
+  const chan=$("channelFilter").value;
+  let list=videos;
+  if(filter==="fav"){
+    // 收藏可能不在当前 RSS 里，用收藏时存的元数据补齐
+    const byId=new Map(videos.map(v=>[v.video_id,v]));
+    list=Object.values(state.favorites).map(f=>byId.get(f.video_id)||f)
+      .sort((a,b)=>new Date(b.published)-new Date(a.published));
+  }
+  return list.filter(v=>{
+    if(filter==="unwatched"&&state.watched[v.video_id])return false;
+    if(chan&&v.channel_id!==chan)return false;
+    if(q&&!(v.title+" "+(v.channel_name||"")).toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+function render(){
+  const feed=$("feed");
+  if(!state.channels.length){
+    feed.innerHTML=`<div class="empty">还没有博主。<br>在下方粘贴你常看的频道链接，<br>比如 youtube.com/@博主名，添加第一个吧。</div>`;
+  }else{
+    const list=currentList();
+    feed.innerHTML=list.length?`<div class="grid">`+list.map(v=>{
+      const watched=!!state.watched[v.video_id],fav=!!state.favorites[v.video_id];
+      return`<div class="vid ${watched?"watched":""}" onclick="openVideo('${v.video_id}')">
+        <div class="thumb"><img loading="lazy" src="${esc(v.thumb)}" alt="">
+          ${watched?"":'<span class="badge">未看</span>'}${v.platform==="bilibili"?'<span class="badge" style="left:auto;right:10px;top:auto;bottom:10px;background:rgba(20,16,12,.55)">B站</span>':""}
+          <button class="favbtn ${fav?"on":""}" title="收藏" onclick="event.stopPropagation();toggleFav('${v.video_id}')">${fav?"★":"☆"}</button>
+        </div>
+        <div class="vtitle">${esc(v.title)}</div>
+        <div class="vmeta"><span class="chan">${esc(v.channel_name||"")}</span><span>${relTime(v.published)}</span></div>
+      </div>`;
+    }).join("")+"</div>"
+    :`<div class="empty">${videos.length?"没有符合条件的视频":"还没有拉到更新，点右上角「刷新」试试"}</div>`;
+  }
+  // channel filter options
+  const sel=$("channelFilter"),cur=sel.value;
+  sel.innerHTML='<option value="">全部博主</option>'+state.channels.map(c=>
+    `<option value="${esc(c.channel_id)}">${esc(c.name||c.handle||c.channel_id)}</option>`).join("");
+  sel.value=state.channels.some(c=>c.channel_id===cur)?cur:"";
+  $("chanCount").textContent="· "+state.channels.length+" 位";
+  $("channelList").innerHTML=state.channels.length?state.channels.map(c=>`
+    <div class="chanrow">
+      ${c.avatar?`<img src="${esc(c.avatar)}" alt="">`:`<img alt="">`}
+      <div class="grow"><div class="nm">${esc(c.name||c.handle||c.channel_id)}</div>
+      <div class="hd">${c.platform==="bilibili"?"B站 · ":"YouTube · "}${esc(c.handle||c.channel_id)}</div></div>
+      <button class="btn-plain" onclick="removeChannel('${c.channel_id}')">移除</button>
+    </div>`).join(""):'<div class="empty">名单是空的</div>';
+}
+function findVideo(id){
+  return videos.find(v=>v.video_id===id)||state.favorites[id]||null;
+}
+window.openVideo=id=>{
+  const v=findVideo(id);if(!v)return;
+  if(v.platform==="bilibili"){
+    $("playerFrame").innerHTML=`<iframe src="https://player.bilibili.com/player.html?bvid=${v.bvid}&autoplay=1&danmaku=0" scrolling="no" frameborder="0" allowfullscreen></iframe>`;
+  }else{
+    $("playerFrame").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  }
+  $("playerTitle").textContent=v.title;
+  $("playerMeta").innerHTML=`<span>${esc(v.channel_name||"")}</span><span>${relTime(v.published)}</span>
+    ${v.platform==="bilibili"?`<a href="https://www.bilibili.com/video/${v.bvid}" target="_blank" rel="noopener">在 B站 打开 ↗</a>`:`<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">在 YouTube 打开 ↗</a>`}
+    <button class="btn-plain" style="color:#e07a63" onclick="toggleFav('${id}');openVideoMeta('${id}')">${state.favorites[id]?"★ 已收藏":"☆ 收藏"}</button>`;
+  $("playerModal").classList.add("open");
+  document.body.style.overflow="hidden";
+  if(!state.watched[id]){
+    state.watched[id]=new Date().toISOString();render();
+    persist("watched "+id,d=>{d.watched[id]=state.watched[id];return d;}).catch(()=>{});
+  }
+};
+window.openVideoMeta=id=>{ // refresh fav button label without restarting playback
+  const v=findVideo(id);if(!v)return;
+  $("playerMeta").innerHTML=`<span>${esc(v.channel_name||"")}</span><span>${relTime(v.published)}</span>
+    ${v.platform==="bilibili"?`<a href="https://www.bilibili.com/video/${v.bvid}" target="_blank" rel="noopener">在 B站 打开 ↗</a>`:`<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">在 YouTube 打开 ↗</a>`}
+    <button class="btn-plain" style="color:#e07a63" onclick="toggleFav('${id}');openVideoMeta('${id}')">${state.favorites[id]?"★ 已收藏":"☆ 收藏"}</button>`;
+};
+function closePlayer(){
+  $("playerModal").classList.remove("open");
+  $("playerFrame").innerHTML="";
+  document.body.style.overflow="";
+}
+$("closePlayer").onclick=closePlayer;
+$("playerModal").addEventListener("click",e=>{if(e.target.id==="playerModal")closePlayer();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePlayer();});
+window.toggleFav=async id=>{
+  const v=findVideo(id);if(!v)return;
+  const adding=!state.favorites[id];
+  if(adding)state.favorites[id]={...v,fav_at:new Date().toISOString()};
+  else delete state.favorites[id];
+  render();
+  try{
+    await persist(adding?"favorite ":"unfavorite "+id,d=>{
+      if(adding)d.favorites[id]={...v,fav_at:new Date().toISOString()};
+      else delete d.favorites[id];
+      return d;
+    });
+  }catch(e){setStatus(e.message,true);}
+};
+window.removeChannel=async cid=>{
+  const c=state.channels.find(x=>x.channel_id===cid);if(!c)return;
+  if(!confirm("移除博主「"+(c.name||c.handle||cid)+"」？已看和收藏记录保留。"))return;
+  try{
+    await persist("remove channel",d=>{
+      if(!d.channels.some(x=>x.channel_id===cid))return null;
+      d.channels=d.channels.filter(x=>x.channel_id!==cid);return d;
+    });
+    videos=videos.filter(v=>v.channel_id!==cid);saveCache();render();
+    setStatus("已移除。");
+  }catch(e){setStatus(e.message,true);}
+};
+
+/* ---------- actions ---------- */
+let adding=false;
+$("addChannelBtn").onclick=async()=>{
+  if(adding)return;
+  const input=$("channelInput").value.trim();
+  if(!input){setStatus("先粘贴频道链接。",true);return;}
+  adding=true;$("addChannelBtn").disabled=true;setStatus("正在解析频道…");
+  try{
+    const ch=await resolveChannel(input);
+    if(state.channels.some(c=>c.channel_id===ch.channel_id)){
+      setStatus("这个博主已经在名单里了。",true);
+    }else{
+      ch.added_at=new Date().toISOString();
+      await persist("add channel "+(ch.name||ch.channel_id),d=>{
+        if(d.channels.some(c=>c.channel_id===ch.channel_id))return null;
+        d.channels.push(ch);return d;
+      });
+      $("channelInput").value="";render();
+      setStatus("已添加「"+(ch.name||ch.handle||ch.channel_id)+"」，正在拉取更新…");
+      refreshFeed(false);
+    }
+  }catch(e){setStatus(e.message,true);}
+  adding=false;$("addChannelBtn").disabled=false;
+};
+$("channelInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addChannelBtn").click();});
+document.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+  document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+  ch.classList.add("on");filter=ch.dataset.filter;render();
+});
+$("channelFilter").onchange=render;
+$("searchInput").addEventListener("input",render);
+$("refreshBtn").onclick=()=>refreshFeed(true);
+$("randomBtn").onclick=()=>{
+  const pool=[...Object.values(state.favorites),
+    ...videos.filter(v=>state.watched[v.video_id]&&!state.favorites[v.video_id])];
+  const uniq=[...new Map(pool.map(v=>[v.video_id,v])).values()];
+  if(!uniq.length){setStatus("还没有收藏或看过的视频，先看几个再来随机回顾。",true);return;}
+  const pick=uniq[Math.floor(Math.random()*uniq.length)];
+  if(!videos.some(v=>v.video_id===pick.video_id))videos.push(pick);
+  openVideo(pick.video_id);
+};
+$("disconnectBtn").onclick=()=>{
+  if(!confirm("清除这台设备上保存的令牌？数据还在你的仓库里，不受影响。"))return;
+  localStorage.removeItem("yt_token");location.reload();
+};
+$("connectBtn").onclick=async()=>{
+  token=$("tokenInput").value.trim();
+  if(!token)return;
+  $("setupStatus").textContent="连接中…";$("setupStatus").className="";
+  try{
+    const fresh=await fetchFresh();state=fresh.data;
+    localStorage.setItem("yt_token",token);
+    start();
+  }catch(e){$("setupStatus").textContent=e.message;$("setupStatus").className="err";}
+};
+function start(){
+  $("setup").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  const cacheTs=loadCache();
+  render();
+  if(state.channels.length&&(Date.now()-cacheTs>30*60*1000||!videos.length))refreshFeed(false);
+}
+(async()=>{
+  if(!token){$("setup").classList.remove("hidden");return;}
+  try{
+    const fresh=await fetchFresh();state=fresh.data;start();
+  }catch(e){
+    $("setup").classList.remove("hidden");
+    $("setupStatus").textContent=e.message+" 请重新粘贴令牌。";$("setupStatus").className="err";
+  }
+})();
+</script>
+</body>
+</html>
