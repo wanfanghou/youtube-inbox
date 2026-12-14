@@ -223,7 +223,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 
 <script>
 // 每次部署新版时，必须同时更新 BUILD_VERSION 和仓库根目录 version.json（保持一致）。
-const BUILD_VERSION="20261214.2048";
+const BUILD_VERSION="20261214.2110";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -804,6 +804,21 @@ function start(){
     $("setupStatus").textContent=e.message+" 请重新粘贴令牌。";$("setupStatus").className="err";
   }
 })();
+</script>
+
+<!-- back-to-top (standard, 2026-12-14) -->
+<style>
+#backToTop{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:55;width:46px;height:46px;border:none;border-radius:12px;background:var(--accent,#b03a2e);color:#fff8ec;font-family:var(--serif,serif);font-size:19px;line-height:1;cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(255,248,236,.55);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}
+#backToTop.show{opacity:.94;pointer-events:auto;transform:none}
+#backToTop:active{transform:scale(.94)}
+@media (max-width:640px){#backToTop{right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px}}
+</style>
+<button id="backToTop" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+<script>
+(function(){var b=document.getElementById("backToTop");if(!b)return;
+function onScroll(){b.classList.toggle("show",(window.scrollY||document.documentElement.scrollTop)>600);}
+window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+b.addEventListener("click",function(){var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});});})();
 </script>
 </body>
 </html>
