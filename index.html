@@ -12,7 +12,8 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f1e7">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171512">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="https://images.weserv.nl/?url=wanfanghou.github.io/youtube-inbox/icon-v2.svg&output=png&w=180&h=180">
+<link rel="icon" type="image/svg+xml" href="icon-v2.svg">
 <title>我的 YouTube + B站</title>
 <style>
 :root{
@@ -194,7 +195,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 
 <script>
 // 每次部署新版时，必须同时更新 BUILD_VERSION 和仓库根目录 version.json（保持一致）。
-const BUILD_VERSION="20261213.1700";
+const BUILD_VERSION="20261214.0955";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
