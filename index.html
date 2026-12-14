@@ -124,6 +124,33 @@ select{border:1px solid var(--line);border-radius:999px;padding:8px 14px;backgro
 .player-meta a{color:#e07a63;text-decoration:none;font-weight:600}
 #closePlayer{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:42px;height:42px;
   border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:18px;padding:0}
+
+/* statistics view */
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.st-box{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:13px 14px}
+.st-v{font-family:var(--serif);font-size:25px;font-weight:700;color:var(--accent);line-height:1.15;word-break:break-word}
+.st-k{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.06em}
+.st-sub{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.55}
+.st-h{font-family:var(--serif);font-size:15.5px;font-weight:700;letter-spacing:.12em;margin:20px 0 11px}
+.st-row{display:grid;grid-template-columns:minmax(74px,118px) 1fr auto;gap:9px;align-items:center;margin:8px 0;font-size:13px}
+.st-lab{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-track{height:10px;background:var(--line2);border-radius:999px;overflow:hidden}
+.st-fill{height:100%;min-width:2px;border-radius:999px;background:linear-gradient(90deg,#c97b3f,var(--accent))}
+.st-num{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.st-cols{display:flex;align-items:flex-end;gap:2px;height:92px;padding-top:6px;border-bottom:1px dashed var(--line)}
+.st-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.st-colbar{background:linear-gradient(180deg,#c24534,var(--accent-deep));border-radius:3px 3px 0 0;min-height:2px}
+.st-colbar.zero{background:var(--line2)}
+.st-xlab{display:flex;gap:2px;margin-top:5px}
+.st-xlab span{flex:1;min-width:0;text-align:center;font-size:10px;color:var(--muted);overflow:hidden;white-space:nowrap}
+.st-note{font-size:12px;color:var(--muted);line-height:1.75;margin-top:14px}
+.st-toggle{display:flex;gap:8px;margin:2px 0 14px}
+.st-chip{padding:7px 16px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--ink2);font-size:13.5px}
+.st-chip.on{background:var(--accent);border-color:var(--accent);color:#fdf3e7;font-weight:600}
+.st-listrow{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+.st-listrow:last-child{border-bottom:none}
+.st-listrow .t{flex:1;min-width:0;font-family:var(--serif);line-height:1.5;word-break:break-word}
+.st-listrow .m{flex:none;color:var(--muted);font-size:12.5px;white-space:nowrap}
 footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;margin-top:34px;font-family:var(--serif)}
 #updateBanner{position:fixed;left:50%;transform:translateX(-50%);z-index:70;
   bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ink);color:var(--paper);
@@ -157,6 +184,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
       <button class="chip on" data-filter="all">全部</button>
       <button class="chip" data-filter="unwatched">未看</button>
       <button class="chip" data-filter="fav">收藏</button>
+      <button class="chip" data-filter="stats">统计</button>
       <select id="channelFilter"><option value="">全部博主</option></select>
       <span class="spacer"></span>
       <button class="btn-ghost" id="randomBtn">随机一个</button>
@@ -195,7 +223,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 
 <script>
 // 每次部署新版时，必须同时更新 BUILD_VERSION 和仓库根目录 version.json（保持一致）。
-const BUILD_VERSION="20261214.1005";
+const BUILD_VERSION="20261214.2048";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -217,7 +245,7 @@ window.addEventListener("pageshow",checkForUpdate);
 
 const OWNER="wanfanghou",REPO="youtube-data",PATH="data.json";
 let token=localStorage.getItem("yt_token")||"";
-let state={channels:[],watched:{},favorites:{}};
+let state={channels:[],watched:{},favorites:{},watchedMeta:{}};
 let videos=[];           // merged feed from RSS
 let filter="all";
 const $=id=>document.getElementById(id);
@@ -239,7 +267,8 @@ function normalize(d){
   if(!d||typeof d!=="object")d={};
   return{channels:Array.isArray(d.channels)?d.channels:[],
          watched:d.watched&&typeof d.watched==="object"?d.watched:{},
-         favorites:d.favorites&&typeof d.favorites==="object"?d.favorites:{}};
+         favorites:d.favorites&&typeof d.favorites==="object"?d.favorites:{},
+         watchedMeta:d.watchedMeta&&typeof d.watchedMeta==="object"?d.watchedMeta:{}};
 }
 async function fetchFresh(){
   const d=await api("GET");
@@ -466,6 +495,111 @@ async function fetchChannelMeta(channelId,handle){
   return{platform:"youtube",channel_id:channelId,name:name||handle||channelId,handle:handle||"",avatar:""};
 }
 
+
+/* ---------- statistics view (read-only, from existing data) ---------- */
+let statsRange="30";
+window.setStatsRange=r=>{statsRange=r;render();};
+function stDayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function stFmt(ts){const d=new Date(ts);return isNaN(d)?"":(d.getMonth()+1)+"月"+d.getDate()+"日";}
+function stBars(rows){
+  const max=Math.max(1,...rows.map(r=>r.value));
+  return rows.map(r=>`<div class="st-row"><div class="st-lab" title="${esc(r.label)}">${esc(r.label)}</div>
+    <div class="st-track"><div class="st-fill" style="width:${Math.round(r.value/max*100)}%"></div></div>
+    <div class="st-num">${esc(r.num)}</div></div>`).join("");
+}
+function stCols(buckets){
+  const max=Math.max(1,...buckets.map(b=>b.value));
+  return `<div class="st-cols">`+buckets.map(b=>
+    `<div class="st-col" title="${esc(b.label)}：${b.value}"><div class="st-colbar${b.value?"":" zero"}" style="height:${Math.max(2,Math.round(b.value/max*100))}%"></div></div>`).join("")+
+    `</div><div class="st-xlab">`+buckets.map((b,i)=>
+    `<span>${b.show?esc(b.short):""}</span>`).join("")+"</div>";
+}
+function renderStatsHTML(){
+  const chans=state.channels;
+  const ytCh=chans.filter(c=>c.platform!=="bilibili").length;
+  const biliCh=chans.length-ytCh;
+  const watchedIds=Object.keys(state.watched);
+  const favs=Object.values(state.favorites);
+  const feedWatched=videos.filter(v=>state.watched[v.video_id]).length;
+  const feedRate=videos.length?Math.round(feedWatched/videos.length*100)+"%":"—";
+  const now=Date.now();
+  const watchedTimes=watchedIds.map(id=>({id,ts:new Date(state.watched[id]).getTime()}))
+    .filter(x=>!isNaN(x.ts)).sort((a,b)=>b.ts-a.ts);
+  const inDays=n=>watchedTimes.filter(x=>now-x.ts<n*86400000).length;
+  // creator attribution: feed + favorites + watchedMeta (recorded from this version on)
+  const metaById=new Map();
+  for(const v of videos)metaById.set(v.video_id,v);
+  for(const f of favs)if(!metaById.has(f.video_id))metaById.set(f.video_id,f);
+  for(const[id,m]of Object.entries(state.watchedMeta||{}))if(!metaById.has(id))metaById.set(id,{video_id:id,...m});
+  const perCreator=new Map();let unknown=0;
+  for(const id of watchedIds){
+    const m=metaById.get(id);
+    const name=m&&(m.channel_name||m.channel_id);
+    if(!name){unknown++;continue;}
+    perCreator.set(name,(perCreator.get(name)||0)+1);
+  }
+  const creatorRows=[...perCreator.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8)
+    .map(([name,n])=>{
+      const feed=videos.filter(v=>(v.channel_name||v.channel_id)===name);
+      const fw=feed.filter(v=>state.watched[v.video_id]).length;
+      return{label:name,value:n,num:n+" 个已看"+(feed.length?` · 动态 ${fw}/${feed.length}`:"")};
+    });
+  const topCreator=creatorRows.length?creatorRows[0].label:"—";
+  // time chart buckets
+  let buckets,chartTitle;
+  if(statsRange==="30"){
+    chartTitle="近 30 天每天看的视频";
+    buckets=[];
+    for(let i=29;i>=0;i--){
+      const d=new Date();d.setDate(d.getDate()-i);
+      const key=stDayKey(d);
+      buckets.push({label:key,short:(d.getMonth()+1)+"/"+d.getDate(),
+        show:i===29||i===15||i===0,
+        value:watchedTimes.filter(x=>stDayKey(new Date(x.ts))===key).length});
+    }
+  }else{
+    chartTitle="每月看的视频（全部）";
+    const byMonth=new Map();
+    for(const x of watchedTimes){
+      const d=new Date(x.ts),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+      byMonth.set(k,(byMonth.get(k)||0)+1);
+    }
+    buckets=[...byMonth.entries()].sort().slice(-12)
+      .map(([k,n])=>({label:k,short:k.slice(2).replace("-","/"),show:true,value:n}));
+    if(!buckets.length)buckets=[{label:"暂无",short:"",show:false,value:0}];
+  }
+  const recent=watchedTimes.slice(0,8).map(x=>{
+    const m=metaById.get(x.id);
+    return`<div class="st-listrow"><div class="t">${esc(m&&m.title?m.title:"（标题已滚出动态）")}`+
+      `${m&&m.channel_name?`<div class="st-sub">${esc(m.channel_name)}</div>`:""}</div>`+
+      `<div class="m">${stFmt(x.ts)}</div></div>`;
+  }).join("");
+  return `
+  <div class="st-toggle">
+    <button class="st-chip ${statsRange==="30"?"on":""}" onclick="setStatsRange('30')">近30天</button>
+    <button class="st-chip ${statsRange==="all"?"on":""}" onclick="setStatsRange('all')">全部</button>
+  </div>
+  <div class="st-grid">
+    <div class="st-box"><div class="st-v">${chans.length}</div><div class="st-k">博主</div>
+      <div class="st-sub">YouTube ${ytCh} · B站 ${biliCh}</div></div>
+    <div class="st-box"><div class="st-v">${videos.length}</div><div class="st-k">当前动态视频</div>
+      <div class="st-sub">已看 ${feedWatched} · 看完率 ${feedRate}</div></div>
+    <div class="st-box"><div class="st-v">${watchedIds.length}</div><div class="st-k">累计已看</div>
+      <div class="st-sub">近 7 天 ${inDays(7)} · 近 30 天 ${inDays(30)}</div></div>
+    <div class="st-box"><div class="st-v">${favs.length}</div><div class="st-k">收藏</div>
+      <div class="st-sub">YouTube ${favs.filter(f=>f.platform!=="bilibili").length} · B站 ${favs.filter(f=>f.platform==="bilibili").length}</div></div>
+    <div class="st-box"><div class="st-v" style="font-size:19px;padding-top:4px">${esc(topCreator)}</div><div class="st-k">看得最多的博主</div>
+      <div class="st-sub">${creatorRows.length?creatorRows[0].num:"暂无已看记录"}</div></div>
+  </div>
+  <div class="st-h">${chartTitle}</div>
+  ${stCols(buckets)}
+  <div class="st-h">各博主已看排行</div>
+  ${creatorRows.length?stBars(creatorRows):'<div class="st-note">还没有能对应到博主的已看记录。</div>'}
+  <div class="st-h">最近看的</div>
+  ${recent||'<div class="st-note">还没有已看记录，点开一个视频就会记上。</div>'}
+  <div class="st-note">口径：已看/收藏时间从工具启用起一直有记录；「当前动态」是本机缓存里最近拉到的视频（每频道最近若干条），看完率只算这部分。${unknown?`有 ${unknown} 个早期已看视频已滚出动态、且当时没存博主信息，排行里对应不上；从本版（v${BUILD_VERSION}）起新看的视频会记下博主，排行会越来越全。`:""}</div>`;
+}
+
 /* ---------- rendering ---------- */
 function relTime(iso){
   const s=(Date.now()-new Date(iso))/1000;
@@ -494,7 +628,12 @@ function currentList(){
 }
 function render(){
   const feed=$("feed");
-  if(!state.channels.length){
+  const inStats=filter==="stats";
+  $("searchInput").style.display=inStats?"none":"";
+  $("channelFilter").style.display=inStats?"none":"";
+  if(inStats){
+    feed.innerHTML=renderStatsHTML();
+  }else if(!state.channels.length){
     feed.innerHTML=`<div class="empty">还没有博主。<br>在下方粘贴你常看的频道链接，<br>比如 youtube.com/@博主名，添加第一个吧。</div>`;
   }else{
     const list=currentList();
@@ -542,8 +681,15 @@ window.openVideo=id=>{
   $("playerModal").classList.add("open");
   document.body.style.overflow="hidden";
   if(!state.watched[id]){
-    state.watched[id]=new Date().toISOString();render();
-    persist("watched "+id,d=>{d.watched[id]=state.watched[id];return d;}).catch(()=>{});
+    state.watched[id]=new Date().toISOString();
+    state.watchedMeta[id]={channel_id:v.channel_id,channel_name:v.channel_name||"",title:v.title,platform:v.platform||"youtube"};
+    render();
+    persist("watched "+id,d=>{
+      d.watched[id]=state.watched[id];
+      if(!d.watchedMeta||typeof d.watchedMeta!=="object")d.watchedMeta={};
+      d.watchedMeta[id]=state.watchedMeta[id];
+      return d;
+    }).catch(()=>{});
   }
 };
 window.openVideoMeta=id=>{ // refresh fav button label without restarting playback
